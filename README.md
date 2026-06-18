@@ -12,4 +12,6 @@ Drop into [Tesserae](https://github.com/dmellok/tesserae) via Settings → Widge
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).
+
