@@ -16,7 +16,19 @@ function fmtPrice(n, ccy) {
   if (n == null) return "-";
   const v = Number(n);
   if (Number.isNaN(v)) return "-";
-  const sym = (ccy === "USD" ? "$" : ccy === "EUR" ? "€" : ccy === "GBP" ? "£" : ccy === "JPY" ? "¥" : "");
+  // Yahoo quotes some markets in a minor unit whose code differs from the
+  // major one only by a lowercase final letter: "GBp" is pence (1/100 GBP),
+  // "ZAc" is South African cents, etc. Those must NOT get the major unit's
+  // symbol, or a pence value reads as pounds (250p shown as £250). Detect
+  // the minor unit by its lowercase last char and show it plainly; the code
+  // label ("GBp") beside the value carries the unit.
+  const isMinorUnit = /^[A-Z]{2}[a-z]$/.test(ccy);
+  if (isMinorUnit) {
+    if (v >= 1) return v.toFixed(2);
+    return v.toFixed(4);
+  }
+  const c = ccy.toUpperCase();
+  const sym = (c === "USD" ? "$" : c === "EUR" ? "€" : c === "GBP" ? "£" : c === "JPY" ? "¥" : "");
   if (v >= 1000) return `${sym}${v.toFixed(2)}`;
   if (v >= 1) return `${sym}${v.toFixed(2)}`;
   return `${sym}${v.toFixed(4)}`;
@@ -63,7 +75,9 @@ export default function render(shadow, ctx) {
 
   const symbol = data.symbol || "-";
   const name = data.name || "";
-  const ccy = (data.currency || "USD").toUpperCase();
+  // Keep Yahoo's currency code verbatim: "GBp" (pence) must stay distinct
+  // from "GBP" (pounds) so pence prices aren't rendered as pounds (#1).
+  const ccy = data.currency || "USD";
   const exchange = data.exchange || "";
   const rng = data.range || "";
   const price = fmtPrice(data.price, ccy);
